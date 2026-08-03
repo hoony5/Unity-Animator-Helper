@@ -55,7 +55,8 @@ public class BlendTreeChildrenEditor : Editor
                         EditorGUILayout.EndHorizontal();
                         break;
                 case BlendTreeType.Direct:
-                    throw new ArgumentOutOfRangeException(" - Not Support Direct Type - ");
+                    EditorGUILayout.HelpBox(" - Not Support Direct Type - ", MessageType.Warning);
+                    break;
             }
         CustomEditorUtility.DrawLine(2,Color.green);
         motionList.ApplyReorderLayoutList();

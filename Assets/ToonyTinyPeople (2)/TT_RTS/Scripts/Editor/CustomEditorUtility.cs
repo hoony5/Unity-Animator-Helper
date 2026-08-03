@@ -148,16 +148,16 @@ public static class CustomEditorUtility
             string label = null;
             if (header.type.ToLower().Contains("string"))
             {
-                label = $"{index}{index switch { 2 => "nd", 3 => "rd", _ => "st" }} : {header.stringValue}";
+                label = $"{index + 1}{(index + 1) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }} : {header.stringValue}";
             }
             if (header.type.ToLower().Contains("object"))
             {
-                label = $"{index}{index switch { 2 => "nd", 3 => "rd", _ => "st" }} : {header.objectReferenceValue.name}";
+                label = $"{index + 1}{(index + 1) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }} : {header.objectReferenceValue.name}";
             }
 
             if (string.IsNullOrEmpty(label))
             {
-                label = $"{index}{index switch { 2 => "nd", 3 => "rd", _ => "st" }} ";
+                label = $"{index + 1}{(index + 1) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }} ";
             }
             EditorGUI.LabelField(
                 new Rect(rect.x
@@ -173,17 +173,17 @@ public static class CustomEditorUtility
 
             if (element.type.ToLower().Contains("string"))
             {
-                elementLabel.text = $"{index}{index switch { 2 => "nd", 3 => "rd", _ => "st" }} : {element.stringValue}";
+                elementLabel.text = $"{index + 1}{(index + 1) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }} : {element.stringValue}";
             }
 
             if (element.type.ToLower().Contains("object"))
             {
-                elementLabel.text = $"{index}{index switch { 2 => "nd", 3 => "rd", _ => "st" }} : {element.objectReferenceValue.name}";
+                elementLabel.text = $"{index + 1}{(index + 1) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }} : {element.objectReferenceValue.name}";
             }
 
             if (string.IsNullOrEmpty(elementLabel.text))
             {
-                elementLabel.text = $"{index}{index switch { 2 => "nd", 3 => "rd", _ => "st" }} : {(element.objectReferenceValue is null ? "Empty" : $"{element.objectReferenceValue.name}")}";
+                elementLabel.text = $"{index + 1}{(index + 1) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" }} : {(element.objectReferenceValue is null ? "Empty" : $"{element.objectReferenceValue.name}")}";
             }
 
             EditorGUI.LabelField(
@@ -287,7 +287,7 @@ public static class CustomEditorUtility
         EditorGUILayout.EndHorizontal();
         EditorGUILayout.Space(space);
 
-        return (ret, serializedObject.FindProperty(path).GetArrayElementAtIndex(index).stringValue);
+        return (ret, serializedObject.FindProperty(path).GetArrayElementAtIndex(ret).stringValue);
     }
     public static (int selectedInex, string selectedValue) DrawVerticalDropdown(this SerializedObject serializedObject, string path ,string label,int index, int space = 10)
     {
@@ -302,9 +302,9 @@ public static class CustomEditorUtility
         int ret = EditorGUILayout.Popup(label,index, listContents.ToArray());
         EditorGUILayout.EndVertical();
         EditorGUILayout.Space(space);
-        
-        return (ret, serializedObject.FindProperty(path).GetArrayElementAtIndex(index).stringValue);
-        
+
+        return (ret, serializedObject.FindProperty(path).GetArrayElementAtIndex(ret).stringValue);
+
     }
     #endregion
     

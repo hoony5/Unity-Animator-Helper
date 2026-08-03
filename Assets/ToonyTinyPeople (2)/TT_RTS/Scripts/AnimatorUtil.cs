@@ -29,10 +29,10 @@ public class AnimatorUtil : MonoBehaviour
     private void DeleteParameters()
     {
         foreach (AnimatorSettings settings in SettingsList)
-        { 
+        {
             foreach (AnimatorController controller in settings.controllers)
             {
-                for (int i = 0; i < controller.parameters.Length; i++)
+                for (int i = controller.parameters.Length - 1; i >= 0; i--)
                     controller.RemoveParameter(i);
             }
         }
@@ -129,13 +129,11 @@ public class AnimatorUtil : MonoBehaviour
 
         // 축 맵핑 설정
         tree = MappingParameters(tree, settings);
-       
+
         // 속도 제어 설정
         blendTreeInController = SetSpeedParameter(blendTreeInController, settings);
-        
-        // 블렌드 트리 트랜지션 설정 값 연동
-        CombineTransition(stateMachine, blendTreeInController, settings.transitionData,
-            settings.isAnyState);
+
+        // 트랜지션 연동은 SetTransitions의 공통 경로에서 한 번만 수행한다.
 
         return tree;
     }
@@ -150,7 +148,10 @@ public class AnimatorUtil : MonoBehaviour
             tree.blendParameter = settings.blendTreeData.parameterAxisX;
         if (settings.blendTreeData.blendTreeType is BlendTreeType.FreeformCartesian2D
             or BlendTreeType.FreeformDirectional2D or BlendTreeType.SimpleDirectional2D)
+        {
+            tree.blendParameter = settings.blendTreeData.parameterAxisX;
             tree.blendParameterY = settings.blendTreeData.parameterAxisY;
+        }
 
         return tree;
     }
@@ -174,8 +175,8 @@ public class AnimatorUtil : MonoBehaviour
 
     private AnimatorState SetSpeedParameter(AnimatorState blendTreeInController, AnimatorSettings settings)
     {
-        
-        if (string.IsNullOrEmpty(settings.speedParameterName))
+
+        if (!string.IsNullOrEmpty(settings.speedParameterName))
         {
             blendTreeInController.speedParameterActive = settings.hasSpeedParameter;
             blendTreeInController.speedParameter = settings.speedParameterName;
@@ -230,10 +231,10 @@ public class AnimatorUtil : MonoBehaviour
             foreach (AnimatorController controller in settings.controllers)
             {
                 AnimatorStateMachine stateMachine = controller.layers[layerIndex].stateMachine;
-                
-                bool existsBlendTree = Array.Exists(controller.layers[0].stateMachine.states,
+
+                bool existsBlendTree = Array.Exists(controller.layers[layerIndex].stateMachine.states,
                     i => i.state.name.Contains(settings.stateNamePart));
-                if (settings.isBlendTree && !existsBlendTree)
+                if (settings.isBlendTree && settings.blendTreeData is not null && !existsBlendTree)
                 {
                    BlendTree tree = CreateBlendTree(controller, stateMachine, settings);
                 }
@@ -283,6 +284,8 @@ public class AnimatorUtil : MonoBehaviour
 
     private void CombineTransition(AnimatorStateMachine stateMachine,AnimatorState state, AnimatorUtilData transitionData, bool isAnyState)
     {
+        if (transitionData is null) return;
+
         foreach (TransitionSetting setting in transitionData.settings)
         {
             // 목적지 가져오기
@@ -292,6 +295,7 @@ public class AnimatorUtil : MonoBehaviour
             if(setting.targetStateNamePart.Contains("exit"))
             {
                 state.AddExitTransition();
+                continue;
             }
 
             if(next is not null)
